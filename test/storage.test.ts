@@ -3,6 +3,7 @@ import { TOTAL_LEVELS } from '../src/core/levels';
 import {
   exportCode,
   importCode,
+  nextLevel,
   isSolved,
   isUnlocked,
   lastPlayed,
@@ -13,6 +14,7 @@ import {
   recordOf,
   recordWin,
   resetProgress,
+  resumeLevel,
   snapshot,
   solvedCount,
 } from '../src/core/storage';
@@ -137,5 +139,35 @@ describe('a save survives a round trip through storage', () => {
     // The snapshot is a copy: editing it must not touch the live save.
     shot.solved = {};
     expect(solvedCount()).toBe(2);
+  });
+});
+
+describe('where "Далі" sends a returning player', () => {
+  beforeEach(() => resetProgress());
+
+  it('starts at the very first level for a new player', () => {
+    expect(resumeLevel()).toBe(1);
+  });
+
+  it('continues after the level that was actually finished', () => {
+    markSolvedUpTo(30);
+    expect(resumeLevel()).toBe(31);
+    recordWin(31, 5_000, 0);
+    expect(resumeLevel()).toBe(32);
+  });
+
+  it('does not drag a player back to an earlier gap', () => {
+    // Someone who tried a later block, or whose block grew behind them, still
+    // moves forward rather than being sent to the levels left behind.
+    recordWin(200, 7_000, 0);
+    expect(nextLevel()).toBe(1);
+    expect(resumeLevel()).toBe(201);
+  });
+
+  it('falls back to the earliest gap once everything ahead is done', () => {
+    markSolvedUpTo(TOTAL_LEVELS);
+    recordWin(5, 1_000, 0);
+    // Level 5 was the last one played, and nothing after it is left.
+    expect(resumeLevel()).toBe(TOTAL_LEVELS);
   });
 });

@@ -15,7 +15,11 @@ export interface Settings {
 export interface Save {
   v: 2;
   solved: Record<string, LevelRecord>;
+  /** Global number of the level to continue from. Kept for older builds; `lastKey`
+   *  is what this one reads, because global numbers move when a tier grows. */
   last: number;
+  /** Tier key of the last level actually finished, e.g. `t3.28`. */
+  lastKey?: string;
   daily: Record<string, number>;
   /** Best score in the Кошик merge game, and the best chain step ever reached. */
   basket: { best: number; top: number };
@@ -95,6 +99,7 @@ export function normalize(input: unknown): Save {
     v: 2,
     solved: parsed.v === 2 ? { ...solved } : migrateV1(solved),
     last: Number.isFinite(parsed.last) ? Number(parsed.last) : 1,
+    lastKey: typeof parsed.lastKey === 'string' ? parsed.lastKey : undefined,
     daily: parsed.daily && typeof parsed.daily === 'object' ? { ...parsed.daily } : {},
     basket: { ...base.basket, ...(parsed.basket ?? {}) },
     settings: { ...base.settings, ...(parsed.settings ?? {}) },
@@ -182,6 +187,7 @@ export function recordWin(level: number, time: number, hints: number): { best: b
   const best = !previous || previous.time <= NO_TIME || time < previous.time;
   state.solved[key] = best ? { time, hints } : previous;
   state.last = Math.min(level + 1, TOTAL_LEVELS);
+  state.lastKey = key;
   persist();
   return { best };
 }
@@ -198,11 +204,28 @@ export function markSolvedUpTo(level: number): { added: number } {
     added++;
   }
   state.last = Math.min(top + 1, TOTAL_LEVELS);
+  if (top >= 1) state.lastKey = keyFor(top);
   persist();
   return { added };
 }
 
-export const lastPlayed = (): number => Math.min(state.last || 1, TOTAL_LEVELS);
+/** Turns a saved key like `t3.28` back into a level number. Keys outlive the
+ *  catalogue growing, which is the whole reason progress is stored as keys. */
+function levelOfKey(key: string): number | null {
+  const match = /^t(\d+)\.(\d+)$/.exec(key);
+  if (!match) return null;
+  const tier = TIERS.find((candidate) => candidate.id === Number(match[1]));
+  if (!tier) return null;
+  const nth = Math.min(Math.max(Number(match[2]), 1), tier.count);
+  return firstLevelOfTier(tier.id) + nth - 1;
+}
+
+/** The level to continue from: one past the last level actually finished. */
+export const lastPlayed = (): number => {
+  const fromKey = state.lastKey ? levelOfKey(state.lastKey) : null;
+  const level = fromKey === null ? state.last || 1 : fromKey + 1;
+  return Math.min(Math.max(level, 1), TOTAL_LEVELS);
+};
 
 const TIER_STARTS = new Set(TIERS.map((tier) => firstLevelOfTier(tier.id)));
 
@@ -214,6 +237,13 @@ export const isUnlocked = (level: number): boolean =>
 export const nextLevel = (): number => {
   for (let level = 1; level <= TOTAL_LEVELS; level++) if (!isSolved(level)) return level;
   return TOTAL_LEVELS;
+};
+
+/** Where "Далі" goes. Growing a block inserts levels behind a player who is far
+ *  ahead, so the button follows where they stopped, not the earliest gap. */
+export const resumeLevel = (): number => {
+  for (let level = lastPlayed(); level <= TOTAL_LEVELS; level++) if (!isSolved(level)) return level;
+  return nextLevel();
 };
 
 export const dailyRecord = (key: string): number | undefined => state.daily[key];

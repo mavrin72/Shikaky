@@ -13,7 +13,7 @@ import {
   dailyRecord,
   isSolved,
   isUnlocked,
-  nextLevel,
+  resumeLevel,
   recordDaily,
   recordOf,
   recordWin,
@@ -137,7 +137,7 @@ function topbar(title: string, subtitle?: string, back?: string, rules: () => vo
 export function menuScreen(): void {
   playing = false;
   const done = solvedCount();
-  const next = nextLevel();
+  const next = resumeLevel();
   const { tier } = levelRef(next);
 
   mount(
@@ -195,7 +195,7 @@ function tierBlock(tier: Tier): HTMLElement {
   const start = firstLevelOfTier(tier.id);
   const levels = Array.from({ length: tier.count }, (_, i) => start + i);
   const done = levels.filter(isSolved).length;
-  const next = nextLevel();
+  const next = resumeLevel();
 
   const grid = h('div', { class: 'levels' });
   for (const level of levels) {
