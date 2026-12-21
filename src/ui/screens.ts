@@ -40,6 +40,8 @@ const ON_TIER: Record<string, string> = {
   '--violet': '#F6EEFF',
   '--cyan': '#00252B',
   '--red': '#FFF0EE',
+  '--lime': '#1B2A05',
+  '--slate': '#F1F5F9',
 };
 
 /** Restored progress carries no time, so a record can be "solved, but unraced". */

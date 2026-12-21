@@ -16,13 +16,17 @@ export interface Tier {
 }
 
 export const TIERS: Tier[] = [
-  { id: 1, name: 'Розминка', hint: 'Вчимося різати', rows: 5, cols: 5, maxArea: 6, count: 50, guessBand: [0, 0], ink: '--green' },
-  { id: 2, name: 'Ритм', hint: 'Без здогадок', rows: 7, cols: 7, maxArea: 8, count: 65, guessBand: [0, 1], ink: '--blue' },
-  { id: 3, name: 'Тиск', hint: 'Треба думати', rows: 9, cols: 9, maxArea: 9, count: 68, guessBand: [1, 4], ink: '--pink' },
-  { id: 4, name: 'Вузол', hint: 'Тримайся', rows: 10, cols: 10, maxArea: 12, count: 68, guessBand: [2, 8], ink: '--orange' },
-  { id: 5, name: 'Хаос', hint: 'Без жалю', rows: 12, cols: 12, maxArea: 14, count: 66, guessBand: [3, 24], ink: '--violet' },
-  { id: 6, name: 'Лабіринт', hint: 'Довга гра', rows: 13, cols: 13, maxArea: 16, count: 52, guessBand: [4, 30], ink: '--cyan' },
-  { id: 7, name: 'Безодня', hint: 'Для впертих', rows: 15, cols: 15, maxArea: 18, count: 51, guessBand: [6, 50], ink: '--red' },
+  { id: 1, name: 'Розминка', hint: 'Вчимося різати', rows: 5, cols: 5, maxArea: 6, count: 70, guessBand: [0, 0], ink: '--green' },
+  { id: 2, name: 'Ритм', hint: 'Без здогадок', rows: 7, cols: 7, maxArea: 8, count: 90, guessBand: [0, 1], ink: '--blue' },
+  { id: 3, name: 'Тиск', hint: 'Треба думати', rows: 9, cols: 9, maxArea: 9, count: 95, guessBand: [1, 4], ink: '--pink' },
+  { id: 4, name: 'Вузол', hint: 'Тримайся', rows: 10, cols: 10, maxArea: 12, count: 95, guessBand: [2, 8], ink: '--orange' },
+  { id: 5, name: 'Хаос', hint: 'Без жалю', rows: 12, cols: 12, maxArea: 14, count: 90, guessBand: [3, 24], ink: '--violet' },
+  { id: 6, name: 'Лабіринт', hint: 'Довга гра', rows: 13, cols: 13, maxArea: 16, count: 70, guessBand: [4, 30], ink: '--cyan' },
+  { id: 7, name: 'Безодня', hint: 'Для впертих', rows: 15, cols: 15, maxArea: 18, count: 70, guessBand: [6, 50], ink: '--red' },
+  // The squares run out of ideas eventually; these two change the shape of the
+  // board instead of just making it bigger.
+  { id: 8, name: 'Смуга', hint: 'Широке поле', rows: 11, cols: 16, maxArea: 16, count: 60, guessBand: [5, 35], ink: '--lime' },
+  { id: 9, name: 'Колона', hint: 'Висока вежа', rows: 18, cols: 11, maxArea: 16, count: 60, guessBand: [7, 45], ink: '--slate' },
 ];
 
 /** Tier sizes as they shipped in v1 — kept so saved progress can be moved onto the
